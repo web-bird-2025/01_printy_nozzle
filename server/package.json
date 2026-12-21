@@ -5,7 +5,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "quote": "node cli/printy-quote.js",
+    "quote:status": "node cli/printy-quote.js --status",
+    "quote:materials": "node cli/printy-quote.js --materials"
   },
   "keywords": [],
   "author": "",
