@@ -106,6 +106,16 @@ export const LOCAL_BUSINESS_SCHEMA = {
   ],
 };
 
+/* The homepage does not display FAQ content, so it must not emit FAQPage
+   structured data. It keeps only the LocalBusiness node. The Contact page
+   (which renders the FAQs visibly) keeps the full graph. */
+export const HOME_SCHEMA = {
+  ...LOCAL_BUSINESS_SCHEMA,
+  "@graph": LOCAL_BUSINESS_SCHEMA["@graph"].filter(
+    (entry) => entry["@type"] !== "FAQPage"
+  ),
+};
+
 /* The four Kolkata FAQs rendered on the Contact page are derived from the
    schema above so the visible content always matches the structured data. */
 const faqPage = LOCAL_BUSINESS_SCHEMA["@graph"].find(

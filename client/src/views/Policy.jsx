@@ -28,7 +28,7 @@ const POLICIES = {
       {
         heading: "Payments & Files",
         body: [
-          "Online payments are processed securely by Razorpay — payment credentials never touch our servers.",
+          "We accept UPI, Google Pay, PhonePe, Paytm, and Cash only. We do not accept credit or debit cards.",
           "3D model files you upload are used only to manufacture your order and are never shared publicly.",
           "Payment screenshots shared for QR orders are used only for payment verification.",
         ],
