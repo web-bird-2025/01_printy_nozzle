@@ -81,10 +81,13 @@ const KOLKATA_JSON_LD = {
       url: "https://printynozzle.in/3d-printing-kolkata",
       offers: {
         "@type": "Offer",
-        priceCurrency: "INR",
-        price: "4.50",
-        unitText: "per gram",
         availability: "https://schema.org/InStock",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: 4.5,
+          priceCurrency: "INR",
+          unitText: "per gram",
+        },
       },
     },
     {
@@ -184,36 +187,11 @@ const DELIVERY_AREAS = [
 ];
 
 const PRICING_ROWS = [
-  {
-    material: "PLA / PLA+",
-    rate: "₹4.50 / g",
-    bestFor: "Prototypes, functional models, decor, toys",
-  },
-  {
-    material: "PLA Matte",
-    rate: "₹6.00 / g",
-    bestFor: "Display models, miniatures, smooth matte decor",
-  },
-  {
-    material: "PETG / PETG HS",
-    rate: "₹5.50 / g",
-    bestFor: "Strong functional parts, electronics enclosures",
-  },
-  {
-    material: "ABS",
-    rate: "₹8.00 / g",
-    bestFor: "Heat-resistant mechanical parts, tools",
-  },
-  {
-    material: "ASA",
-    rate: "₹8.00 / g",
-    bestFor: "UV-stable outdoor & automotive parts",
-  },
-  {
-    material: "TPU (Flexible)",
-    rate: "₹10.00 / g",
-    bestFor: "Flexible parts, gaskets, wearables",
-  },
+  { material: "PLA / PLA+", price: "₹4.50/g" },
+  { material: "PLA Matte", price: "₹6.00/g" },
+  { material: "PETG / PETG HS", price: "₹5.50/g" },
+  { material: "ABS / ASA", price: "₹8.00/g" },
+  { material: "TPU", price: "₹10.00/g" },
 ];
 
 const KOLKATA_FAQS = [
@@ -394,16 +372,14 @@ export default function Kolkata3dPrinting() {
             <thead>
               <tr>
                 <th>Material</th>
-                <th>Rate (per gram)</th>
-                <th>Best For</th>
+                <th>Price</th>
               </tr>
             </thead>
             <tbody>
               {PRICING_ROWS.map((row) => (
                 <tr key={row.material}>
                   <td>{row.material}</td>
-                  <td>{row.rate}</td>
-                  <td>{row.bestFor}</td>
+                  <td>{row.price}</td>
                 </tr>
               ))}
             </tbody>
@@ -411,16 +387,22 @@ export default function Kolkata3dPrinting() {
         </div>
 
         <p className="kolkata-pricing-note">
+          All prices are inclusive of GST.{" "}
           <a
             href="https://wa.me/919836609063"
             target="_blank"
             rel="noopener noreferrer"
           >
             Get an Instant Quote on WhatsApp (+91 98366 09063)
-          </a>{" "}
-          or{" "}
-          <Link to="/3d-printing">Upload Your 3D File Online</Link>.
+          </a>
         </p>
+
+        <div className="kolkata-pricing-actions">
+          <Link className="kolkata-btn kolkata-btn-primary" to="/3d-printing">
+            Explore Full 3D Printing Service
+            <i className="bi bi-arrow-right"></i>
+          </Link>
+        </div>
       </section>
 
       {/* ================= HOW TO ORDER ================= */}
@@ -473,6 +455,23 @@ export default function Kolkata3dPrinting() {
             >
               View on Google Maps <i className="bi bi-box-arrow-up-right"></i>
             </a>
+
+            <div className="kolkata-hours">
+              <p className="kolkata-hours-title">
+                <i className="bi bi-clock"></i>
+                Workshop opening hours
+              </p>
+              <ul>
+                <li>
+                  <span>Monday–Saturday</span>
+                  <strong>7:00 AM – 11:30 PM</strong>
+                </li>
+                <li>
+                  <span>Sunday</span>
+                  <strong>10:00 AM – 6:00 PM</strong>
+                </li>
+              </ul>
+            </div>
           </div>
 
           <div className="kolkata-area-card">

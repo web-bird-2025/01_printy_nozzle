@@ -413,6 +413,49 @@
   color: #c25600;
 }
 
+.kolkata-hours {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #eef2f7;
+}
+
+.kolkata-hours-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #171717;
+}
+
+.kolkata-hours-title i {
+  color: #ff7508;
+}
+
+.kolkata-hours ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.kolkata-hours li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.kolkata-hours li strong {
+  color: #3f4b59;
+  font-weight: 700;
+}
+
 .kolkata-chips {
   display: flex;
   flex-wrap: wrap;
@@ -517,6 +560,11 @@
 
 .kolkata-pricing-note a:hover {
   text-decoration: underline;
+}
+
+.kolkata-pricing-actions {
+  margin-top: 20px;
+  text-align: center;
 }
 
 /* --------------------------------------------------------------------------

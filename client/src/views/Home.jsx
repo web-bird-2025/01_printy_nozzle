@@ -10,7 +10,7 @@ import catalogService, { normalizeProduct } from "../services/catalog.service";
 import SkeletonCard from "../components/Loaders/SkeletonCard";
 import ErrorState from "../components/ErrorState";
 import Seo from "../components/Seo";
-import { LOCAL_BUSINESS_SCHEMA } from "../data/localBusinessSchema";
+import { HOME_SCHEMA } from "../data/localBusinessSchema";
 
 export default function Home() {
   const navigate = useNavigate();
@@ -591,7 +591,7 @@ export default function Home() {
         title="Printynozzle | 3D Printing Service & Electronics Store"
         description="3D printing service & electronics store in Sodepur, Kolkata. Custom & multicolour 3D prints, filaments, Arduino, ESP32, robotics parts & battery packs."
         canonical="https://printynozzle.in/"
-        jsonLd={LOCAL_BUSINESS_SCHEMA}
+        jsonLd={HOME_SCHEMA}
       />
 
       {/* =================================================
