@@ -76,6 +76,18 @@ const money = (value) =>
     maximumFractionDigits: 2,
   })}`;
 
+const galleryInputStyle = {
+  display: "block",
+  width: "100%",
+  padding: "8px 10px",
+  border: "1px solid #dde6f0",
+  borderRadius: 8,
+  fontSize: 12,
+  color: "#231507",
+  background: "#fff",
+  outline: "none",
+};
+
 /* Download a remote image (payment screenshot) — falls back to opening it
  * in a new tab when the file host blocks cross-origin fetching. */
 const downloadScreenshot = async (url, filename) => {
@@ -243,6 +255,9 @@ function AdminPanel() {
   const [galleryLoading, setGalleryLoading] = useState(false);
   const [galleryUploading, setGalleryUploading] = useState(false);
   const [galleryFiles, setGalleryFiles] = useState([]);
+  const [galleryTitle, setGalleryTitle] = useState("");
+  const [galleryDrafts, setGalleryDrafts] = useState({});
+  const [gallerySavingId, setGallerySavingId] = useState(null);
   const [siteSettings, setSiteSettings] = useState({});
   const [salesChart, setSalesChart] = useState({ monthlySales: [], statusDistribution: [] });
   const [activeModal, setActiveModal] = useState(null);
@@ -1438,10 +1453,20 @@ function AdminPanel() {
     setGalleryLoading(true);
     try {
       const res = await galleryService.getAdminGallery();
-      setGalleryImages(res.data?.data || []);
+      const rows = Array.isArray(res.data?.data) ? res.data.data : [];
+      setGalleryImages(rows);
+      setGalleryDrafts(
+        Object.fromEntries(
+          rows.map((img) => [
+            img.id,
+            { alt_text: img.alt_text || "", caption: img.caption || "" },
+          ])
+        )
+      );
     } catch (error) {
       toast.error(error?.response?.data?.message || "Unable to load gallery");
       setGalleryImages([]);
+      setGalleryDrafts({});
     } finally {
       setGalleryLoading(false);
     }
@@ -1465,14 +1490,49 @@ function AdminPanel() {
     }
     setGalleryUploading(true);
     try {
-      await galleryService.uploadGalleryImages(galleryFiles);
+      const title = galleryTitle.trim();
+      await galleryService.uploadGalleryImages(galleryFiles, title ? { alt_text: title } : {});
       toast.success("Gallery image(s) uploaded");
       setGalleryFiles([]);
+      setGalleryTitle("");
       await loadGallery();
     } catch (error) {
       toast.error(error?.response?.data?.message || "Gallery upload failed");
     } finally {
       setGalleryUploading(false);
+    }
+  };
+
+  const updateGalleryDraft = (id, field, value) => {
+    setGalleryDrafts((prev) => ({
+      ...prev,
+      [id]: { ...(prev[id] || { alt_text: "", caption: "" }), [field]: value },
+    }));
+  };
+
+  const saveGalleryImageMeta = async (img) => {
+    const draft = galleryDrafts[img.id] || {};
+    const altText = (draft.alt_text ?? img.alt_text ?? "").trim();
+    const caption = (draft.caption ?? img.caption ?? "").trim() || altText;
+    setGallerySavingId(img.id);
+    try {
+      const res = await galleryService.updateGalleryImage(img.id, {
+        alt_text: altText || null,
+        caption: caption || null,
+      });
+      const updated = res.data?.data;
+      setGalleryImages((prev) =>
+        prev.map((item) => (item.id === img.id ? { ...item, ...updated } : item))
+      );
+      setGalleryDrafts((prev) => ({
+        ...prev,
+        [img.id]: { alt_text: updated?.alt_text || "", caption: updated?.caption || "" },
+      }));
+      toast.success("Photo title / alt text saved");
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not save photo details");
+    } finally {
+      setGallerySavingId(null);
     }
   };
 
@@ -1482,6 +1542,11 @@ function AdminPanel() {
       await galleryService.deleteGalleryImage(id);
       toast.success("Gallery image deleted");
       setGalleryImages((prev) => prev.filter((img) => img.id !== id));
+      setGalleryDrafts((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
     } catch (error) {
       toast.error(error?.response?.data?.message || "Delete failed");
     }
@@ -6240,6 +6305,14 @@ function AdminPanel() {
                           {galleryUploading ? "Uploading…" : "Upload"}
                         </button>
                       </div>
+                      <input
+                        type="text"
+                        value={galleryTitle}
+                        onChange={(e) => setGalleryTitle(e.target.value)}
+                        maxLength={200}
+                        placeholder="Title / Alt Text (optional — applies to uploaded photos, editable per photo below)"
+                        style={galleryInputStyle}
+                      />
 
                       {galleryFiles.length > 0 && (
                         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 4 }}>
@@ -6282,9 +6355,12 @@ function AdminPanel() {
 
                   {/* Gallery list */}
                   <div className="admin-panel" style={{ marginTop: 20 }}>
-                    <h3 style={{ margin: "0 0 10px", fontSize: 15 }}>
+                    <h3 style={{ margin: "0 0 4px", fontSize: 15 }}>
                       Gallery Images
                     </h3>
+                    <p className="admin-panel-subtitle" style={{ marginBottom: 12 }}>
+                      Add an optional Title / Alt Text per photo for Google Image SEO. It is used in the image alt attribute and as the caption when no separate caption is set.
+                    </p>
                     {galleryLoading ? (
                       <div className="admin-empty small">Loading…</div>
                     ) : galleryImages.length === 0 ? (
@@ -6292,49 +6368,87 @@ function AdminPanel() {
                         No gallery images yet. Upload some above.
                       </div>
                     ) : (
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 10 }}>
-                        {galleryImages.map((img) => (
-                          <div
-                            key={img.id}
-                            style={{
-                              position: "relative",
-                              border: "1px solid #eef2f7",
-                              borderRadius: 10,
-                              overflow: "hidden",
-                              background: "#f8fafc",
-                              aspectRatio: "1",
-                            }}
-                          >
-                            <img
-                              src={img.image_url}
-                              alt={img.alt_text || "Gallery image"}
-                              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => deleteGalleryImage(img.id)}
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 }}>
+                        {galleryImages.map((img) => {
+                          const draft = galleryDrafts[img.id] || { alt_text: "", caption: "" };
+                          return (
+                            <div
+                              key={img.id}
                               style={{
-                                position: "absolute",
-                                top: 6,
-                                right: 6,
-                                background: "rgba(0,0,0,0.6)",
-                                color: "#fff",
-                                border: "none",
-                                borderRadius: 6,
-                                width: 26,
-                                height: 26,
-                                fontSize: 14,
-                                lineHeight: 1,
-                                cursor: "pointer",
+                                border: "1px solid #eef2f7",
+                                borderRadius: 10,
+                                overflow: "hidden",
+                                background: "#f8fafc",
                                 display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
+                                flexDirection: "column",
                               }}
                             >
-                              ×
-                            </button>
-                          </div>
-                        ))}
+                              <div style={{ position: "relative", aspectRatio: "1", background: "#eef2f7" }}>
+                                <img
+                                  src={img.image_url}
+                                  alt={img.alt_text || "Gallery image"}
+                                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => deleteGalleryImage(img.id)}
+                                  title="Delete photo"
+                                  style={{
+                                    position: "absolute",
+                                    top: 6,
+                                    right: 6,
+                                    background: "rgba(0,0,0,0.6)",
+                                    color: "#fff",
+                                    border: "none",
+                                    borderRadius: 6,
+                                    width: 26,
+                                    height: 26,
+                                    fontSize: 14,
+                                    lineHeight: 1,
+                                    cursor: "pointer",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                  }}
+                                >
+                                  ×
+                                </button>
+                              </div>
+                              <div style={{ display: "flex", flexDirection: "column", gap: 6, padding: 10 }}>
+                                <label style={{ fontSize: 11, fontWeight: 700, color: "#475569" }}>
+                                  Title / Alt Text
+                                  <input
+                                    type="text"
+                                    value={draft.alt_text}
+                                    onChange={(e) => updateGalleryDraft(img.id, "alt_text", e.target.value)}
+                                    maxLength={200}
+                                    placeholder="e.g. Multicolour 3D printed robotics enclosure"
+                                    style={{ ...galleryInputStyle, marginTop: 4 }}
+                                  />
+                                </label>
+                                <label style={{ fontSize: 11, fontWeight: 700, color: "#475569" }}>
+                                  Caption (optional)
+                                  <input
+                                    type="text"
+                                    value={draft.caption}
+                                    onChange={(e) => updateGalleryDraft(img.id, "caption", e.target.value)}
+                                    maxLength={200}
+                                    placeholder="Defaults to Title / Alt Text"
+                                    style={{ ...galleryInputStyle, marginTop: 4 }}
+                                  />
+                                </label>
+                                <button
+                                  type="button"
+                                  className="admin-primary small"
+                                  onClick={() => saveGalleryImageMeta(img)}
+                                  disabled={gallerySavingId === img.id}
+                                >
+                                  {gallerySavingId === img.id ? "Saving…" : "Save"}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
                   </div>

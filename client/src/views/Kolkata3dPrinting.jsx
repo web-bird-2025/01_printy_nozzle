@@ -194,6 +194,26 @@ const PRICING_ROWS = [
   { material: "TPU", price: "₹10.00/g" },
 ];
 
+const DEFAULT_GALLERY_ALT =
+  "Custom 3D printed model by Printynozzle in Sodepur, Kolkata";
+
+/* Older uploads stored the raw file name in alt_text; never ship those to Google. */
+const isFilenameText = (text) =>
+  /\.(jpe?g|png|gif|webp|svg|avif|bmp|tiff?)$/i.test(String(text || "").trim()) ||
+  /^(img|dsc|photo|pxl|whatsapp|screenshot)[-_\s]/i.test(String(text || "").trim());
+
+const galleryAltText = (img) => {
+  const value = String(img?.alt_text || "").trim();
+  return value && !isFilenameText(value) ? value : DEFAULT_GALLERY_ALT;
+};
+
+const galleryCaptionText = (img) => {
+  const caption = String(img?.caption || "").trim();
+  if (caption && !isFilenameText(caption)) return caption;
+  const alt = String(img?.alt_text || "").trim();
+  return alt && !isFilenameText(alt) ? alt : "";
+};
+
 const KOLKATA_FAQS = [
   {
     question:
@@ -514,23 +534,27 @@ export default function Kolkata3dPrinting() {
           </div>
         ) : (
           <div className="kolkata-gallery-grid">
-            {galleryImages.map((img) => (
-              <figure
-                key={img.id}
-                className="kolkata-gallery-item"
-              >
-                <img
-                  src={img.image_url || img.url}
-                  alt={img.alt_text || "Custom 3D printed model by Printynozzle in Sodepur, Kolkata"}
-                  loading="lazy"
-                />
-                {img.caption && (
-                  <figcaption className="kolkata-gallery-caption">
-                    {img.caption}
-                  </figcaption>
-                )}
-              </figure>
-            ))}
+            {galleryImages.map((img) => {
+              const alt = galleryAltText(img);
+              const caption = galleryCaptionText(img);
+              return (
+                <figure
+                  key={img.id}
+                  className="kolkata-gallery-item"
+                >
+                  <img
+                    src={img.image_url || img.url}
+                    alt={alt}
+                    loading="lazy"
+                  />
+                  {caption && (
+                    <figcaption className="kolkata-gallery-caption">
+                      {caption}
+                    </figcaption>
+                  )}
+                </figure>
+              );
+            })}
           </div>
         )}
       </section>

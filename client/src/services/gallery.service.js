@@ -14,15 +14,21 @@ const galleryService = {
   getAdminGallery: () => api.get("/admin/kolkata-gallery"),
 
   /* Admin: upload one or more gallery images (multipart field "images"). */
-  uploadGalleryImages: (files) => {
+  uploadGalleryImages: (files, meta = {}) => {
     const formData = new FormData();
     (Array.isArray(files) ? files : [files]).forEach((file) =>
       formData.append("images", file)
     );
+    if (meta.alt_text) formData.append("alt_text", meta.alt_text);
+    if (meta.caption) formData.append("caption", meta.caption);
     return api.post("/admin/kolkata-gallery", formData, {
       headers: { "Content-Type": "multipart/form-data" },
     });
   },
+
+  /* Admin: update a gallery image's optional Title / Alt Text and caption. */
+  updateGalleryImage: (id, payload) =>
+    api.put(`/admin/kolkata-gallery/${id}`, payload),
 
   /* Admin: delete a gallery image by id. */
   deleteGalleryImage: (id) => api.delete(`/admin/kolkata-gallery/${id}`),
